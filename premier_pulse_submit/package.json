@@ -1,0 +1,21 @@
+{
+  "name": "premier-pulse",
+  "version": "3.0.0",
+  "description": "Premier Pulse - English Premier League hub: Express, PostgreSQL, CRUD API and an external API.",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js"
+  },
+  "keywords": [
+    "node",
+    "express",
+    "premier-league",
+    "football"
+  ],
+  "license": "ISC",
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "pg": "^8.23.1"
+  }
+}

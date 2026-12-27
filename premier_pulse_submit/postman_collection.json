@@ -1,0 +1,748 @@
+{
+  "info": {
+    "name": "Premier Pulse API",
+    "description": "Assignment 3. Start the server (npm start) and run the whole collection. Order matters: POST saves the new id in {{newPlayerId}}, PUT and DELETE use it.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "newPlayerId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Info and clubs",
+      "item": [
+        {
+          "name": "GET /api/info",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Has name, version and team', function () { const j = pm.response.json(); pm.expect(j).to.have.property('name'); pm.expect(j).to.have.property('version'); pm.expect(j.team).to.be.an('array'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/info",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "info"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /api/clubs",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Returns an array of clubs', function () { const j = pm.response.json(); pm.expect(j).to.be.an('array'); if (j.length) pm.expect(j[0]).to.have.property('stadium'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/clubs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "clubs"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Players: read",
+      "item": [
+        {
+          "name": "GET /api/players (all, with club name)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Array sorted by id with club_name (JOIN)', function () { const j = pm.response.json(); pm.expect(j).to.be.an('array'); if (j.length) { pm.expect(j[0]).to.have.property('club_name'); const ids = j.map(p => p.id); pm.expect(ids).to.eql([...ids].sort((a, b) => a - b)); } });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/players",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "players"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /api/players/1 (one record)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Has id 1 and club_name', function () { const j = pm.response.json(); pm.expect(j.id).to.eql(1); pm.expect(j).to.have.property('club_name'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/players/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "players",
+                "1"
+              ]
+            }
+          }
+        },
+        {
+          "name": "ERROR GET /api/players/abc (invalid id)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('Body is JSON with an error message', function () { const j = pm.response.json(); pm.expect(j).to.have.property('error'); pm.expect(j.error).to.be.a('string'); });",
+                  "pm.test('Error text is Invalid id', function () { pm.expect(pm.response.json().error).to.eql('Invalid id'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/players/abc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "players",
+                "abc"
+              ]
+            }
+          }
+        },
+        {
+          "name": "ERROR GET /api/players/9999 (not found)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 404', function () { pm.response.to.have.status(404); });",
+                  "pm.test('Body is JSON with an error message', function () { const j = pm.response.json(); pm.expect(j).to.have.property('error'); pm.expect(j.error).to.be.a('string'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/players/9999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "players",
+                "9999"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Players: create",
+      "item": [
+        {
+          "name": "POST /api/players (valid)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Returns the created player with club_name', function () { const j = pm.response.json(); pm.expect(j).to.have.property('id'); pm.expect(j.club_name).to.be.a('string'); pm.collectionVariables.set('newPlayerId', String(j.id)); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/players",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "players"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Declan Rice\",\n  \"position\": \"MF\",\n  \"shirt_number\": 41,\n  \"nationality\": \"England\",\n  \"club_id\": 1\n}",
+              "options": {
+                "language": "json"
+              }
+            }
+          }
+        },
+        {
+          "name": "ERROR POST missing fields",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('Body is JSON with an error message', function () { const j = pm.response.json(); pm.expect(j).to.have.property('error'); pm.expect(j.error).to.be.a('string'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/players",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "players"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"No Other Fields\"\n}",
+              "options": {
+                "language": "json"
+              }
+            }
+          }
+        },
+        {
+          "name": "ERROR POST invalid position",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('Body is JSON with an error message', function () { const j = pm.response.json(); pm.expect(j).to.have.property('error'); pm.expect(j.error).to.be.a('string'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/players",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "players"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Declan Rice\",\n  \"position\": \"ST\",\n  \"shirt_number\": 41,\n  \"nationality\": \"England\",\n  \"club_id\": 1\n}",
+              "options": {
+                "language": "json"
+              }
+            }
+          }
+        },
+        {
+          "name": "ERROR POST club does not exist",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('Body is JSON with an error message', function () { const j = pm.response.json(); pm.expect(j).to.have.property('error'); pm.expect(j.error).to.be.a('string'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/players",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "players"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Declan Rice\",\n  \"position\": \"MF\",\n  \"shirt_number\": 41,\n  \"nationality\": \"England\",\n  \"club_id\": 9999\n}",
+              "options": {
+                "language": "json"
+              }
+            }
+          }
+        },
+        {
+          "name": "ERROR POST broken JSON",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('Body is JSON with an error message', function () { const j = pm.response.json(); pm.expect(j).to.have.property('error'); pm.expect(j.error).to.be.a('string'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/players",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "players"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\": ",
+              "options": {
+                "language": "json"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Players: update",
+      "item": [
+        {
+          "name": "PUT /api/players/{{newPlayerId}} (valid)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Fields were updated', function () { const j = pm.response.json(); pm.expect(j.shirt_number).to.eql(4); pm.expect(j.club_id).to.eql(2); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/players/{{newPlayerId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "players",
+                "{{newPlayerId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Declan Rice\",\n  \"position\": \"MF\",\n  \"shirt_number\": 4,\n  \"nationality\": \"England\",\n  \"club_id\": 2\n}",
+              "options": {
+                "language": "json"
+              }
+            }
+          }
+        },
+        {
+          "name": "ERROR PUT missing fields",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('Body is JSON with an error message', function () { const j = pm.response.json(); pm.expect(j).to.have.property('error'); pm.expect(j.error).to.be.a('string'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/players/{{newPlayerId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "players",
+                "{{newPlayerId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Only name\"\n}",
+              "options": {
+                "language": "json"
+              }
+            }
+          }
+        },
+        {
+          "name": "ERROR PUT invalid id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('Body is JSON with an error message', function () { const j = pm.response.json(); pm.expect(j).to.have.property('error'); pm.expect(j.error).to.be.a('string'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/players/abc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "players",
+                "abc"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Declan Rice\",\n  \"position\": \"MF\",\n  \"shirt_number\": 41,\n  \"nationality\": \"England\",\n  \"club_id\": 1\n}",
+              "options": {
+                "language": "json"
+              }
+            }
+          }
+        },
+        {
+          "name": "ERROR PUT not found",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 404', function () { pm.response.to.have.status(404); });",
+                  "pm.test('Body is JSON with an error message', function () { const j = pm.response.json(); pm.expect(j).to.have.property('error'); pm.expect(j.error).to.be.a('string'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/players/9999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "players",
+                "9999"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Declan Rice\",\n  \"position\": \"MF\",\n  \"shirt_number\": 41,\n  \"nationality\": \"England\",\n  \"club_id\": 1\n}",
+              "options": {
+                "language": "json"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Players: delete",
+      "item": [
+        {
+          "name": "DELETE /api/players/{{newPlayerId}}",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/players/{{newPlayerId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "players",
+                "{{newPlayerId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "ERROR DELETE again (not found)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 404', function () { pm.response.to.have.status(404); });",
+                  "pm.test('Body is JSON with an error message', function () { const j = pm.response.json(); pm.expect(j).to.have.property('error'); pm.expect(j.error).to.be.a('string'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/players/{{newPlayerId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "players",
+                "{{newPlayerId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "ERROR DELETE invalid id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('Body is JSON with an error message', function () { const j = pm.response.json(); pm.expect(j).to.have.property('error'); pm.expect(j.error).to.be.a('string'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/players/abc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "players",
+                "abc"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "External API and unknown routes",
+      "item": [
+        {
+          "name": "GET /api/external (200 or 502)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 (or 502 if the external API is down)', function () { pm.expect(pm.response.code).to.be.oneOf([200, 502]); });",
+                  "if (pm.response.code === 200) { pm.test('Returns teams', function () { const j = pm.response.json(); pm.expect(j.teams).to.be.an('array'); pm.expect(j).to.have.property('source'); }); } else { pm.test('502 body has an error message', function () { pm.expect(pm.response.json()).to.have.property('error'); }); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/external",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "external"
+              ]
+            }
+          }
+        },
+        {
+          "name": "ERROR GET /api/unknown (JSON 404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 404', function () { pm.response.to.have.status(404); });",
+                  "pm.test('Body is JSON with an error message', function () { const j = pm.response.json(); pm.expect(j).to.have.property('error'); pm.expect(j.error).to.be.a('string'); });",
+                  "pm.test('404 is JSON, not HTML', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/unknown",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "unknown"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
