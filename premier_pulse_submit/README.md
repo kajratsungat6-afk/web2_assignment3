@@ -6,7 +6,7 @@ A web application about the **English Premier League**: clubs, players, fixtures
 - **Assignment 2** - rewritten with Express: middleware, routes and controllers, contact form saved to JSON.
 - **Assignment 3** - PostgreSQL database, CRUD JSON API, external API, Postman collection.
 
-Repository: https://github.com/kajratsungat6-afk/premier-pulse
+Repository: https://github.com/kajratsungat6-afk/web2_assignment3.git
 
 ## Team
 
